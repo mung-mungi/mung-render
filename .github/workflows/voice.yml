@@ -4,18 +4,22 @@ on:
     branches: ["voice-test"]
     paths: ["scripts/*.json"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   make:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
       - env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TRIES: "2"
           KEEP_GOING: "1"
           TTS_SLEEP: "2"
-        run: python3 tts.py $(ls -t scripts/*.json | head -n 1)
-      - uses: actions/upload-artifact@v4
+        run: python3 tts.py $(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'scripts/*.json')
+      - name: 결과를 voice-out 가지에
         if: always()
-        with: { name: audio, path: audio, retention-days: 3 }
+        run: |
+          git config user.name tts-bot; git config user.email tts-bot@users.noreply.github.com
+          rm -f audio/voices_list.json
+          git checkout --orphan out; git rm -rfq --cached .; git add -f audio; git commit -qm "음성"; git push -qf origin out:voice-out

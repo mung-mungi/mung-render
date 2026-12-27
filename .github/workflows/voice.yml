@@ -1,0 +1,21 @@
+name: voice
+on:
+  push:
+    branches: ["voice-test"]
+    paths: ["scripts/*.json"]
+permissions:
+  contents: read
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TRIES: "2"
+          KEEP_GOING: "1"
+          TTS_SLEEP: "2"
+        run: python3 tts.py $(ls -t scripts/*.json | head -n 1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: audio, path: audio, retention-days: 3 }

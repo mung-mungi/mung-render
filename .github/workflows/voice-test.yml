@@ -1,0 +1,15 @@
+name: voice-test
+on:
+  push:
+    branches: ["voice-test"]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { K: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          echo "runner ok"
+          if [ -n "$K" ]; then echo "key yes"; else echo "key no"; fi
+          curl -s -o /dev/null -w "gemini %{http_code}\n" https://generativelanguage.googleapis.com/v1beta/models
